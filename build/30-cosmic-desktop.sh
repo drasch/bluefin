@@ -105,7 +105,7 @@ if [[ -f "${COSMIC_DESKTOP_FILE}" ]]; then
         log_info "COSMIC_DATA_CONTROL_ENABLED already set in ${COSMIC_DESKTOP_FILE}"
     else
         sed -i \
-            's#Exec=/usr/bin/start-cosmic#Exec=env COSMIC_DATA_CONTROL_ENABLED=1 /usr/bin/start-cosmic#' \
+            -E 's#^Exec=(/usr/bin/)?start-cosmic$#Exec=env COSMIC_DATA_CONTROL_ENABLED=1 /usr/bin/start-cosmic#' \
             "${COSMIC_DESKTOP_FILE}"
         if grep -q "COSMIC_DATA_CONTROL_ENABLED=1" "${COSMIC_DESKTOP_FILE}"; then
             log_success "COSMIC_DATA_CONTROL_ENABLED=1 enabled in ${COSMIC_DESKTOP_FILE}"
