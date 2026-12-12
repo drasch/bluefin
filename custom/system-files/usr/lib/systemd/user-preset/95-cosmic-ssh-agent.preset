@@ -1,0 +1,12 @@
+# Enable the GCR ssh-agent socket at user-manager startup.
+#
+# Without this, the only pull-in is gvfs-daemon.service (started on demand via
+# D-Bus activation), so the socket -- and the SSH_AUTH_SOCK value its
+# ExecStartPost imports into the user manager environment -- can come up
+# seconds after cosmic-comp. Terminals spawned by cosmic-comp (for example via
+# the Super+T keybind) inherit comp's environment snapshot from before that
+# moment and then have no agent at all, while applications launched through
+# systemd user activation (for example from the app library) do.
+#
+# see: https://github.com/pop-os/cosmic-session/issues/148
+enable gcr-ssh-agent.socket

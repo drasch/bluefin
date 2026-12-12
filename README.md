@@ -74,6 +74,7 @@ Here are the changes from Bluefin DX. This image is based on Bluefin and include
 - **earlyoom**: 5% memory/swap threshold, D-Bus notifications
 - **Auto-updates**: rpm-ostreed AutomaticUpdatePolicy=stage
 - **Fastfetch**: Custom config showing image name/version, COSMIC version, and build date (overrides upstream Bluefin config)
+- **SSH agent**: `gcr-ssh-agent.socket` enabled at login via a systemd user preset, so `SSH_AUTH_SOCK` is in place before COSMIC starts — terminals opened with `Super+T` and apps started from the app library both get a working ssh agent (upstream: pop-os/cosmic-session#148)
 
 ### Configuration Changes
 

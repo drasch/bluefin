@@ -48,26 +48,35 @@ fi
 
 # Copy all system config files preserving directory structure
 log_info "Copying system configuration files..."
-cp -rv "${SYSTEM_FILES_DIR}"/usr/lib/udev/rules.d/* /usr/lib/udev/rules.d/
+cp -Rv "${SYSTEM_FILES_DIR}"/usr/lib/udev/rules.d/* /usr/lib/udev/rules.d/
 log_success "Copied udev rules (IO schedulers, audio PM, SATA, HPET, GPU reset, etc.)"
 
-cp -rv "${SYSTEM_FILES_DIR}"/usr/lib/sysctl.d/* /usr/lib/sysctl.d/
+cp -Rv "${SYSTEM_FILES_DIR}"/usr/lib/sysctl.d/* /usr/lib/sysctl.d/
 log_success "Copied sysctl configs (CachyOS VM/network/kernel tweaks)"
 
-cp -rv "${SYSTEM_FILES_DIR}"/usr/lib/modprobe.d/* /usr/lib/modprobe.d/
+cp -Rv "${SYSTEM_FILES_DIR}"/usr/lib/modprobe.d/* /usr/lib/modprobe.d/
 log_success "Copied modprobe configs (NVIDIA, AMD, blacklist)"
 
-cp -rv "${SYSTEM_FILES_DIR}"/usr/lib/tmpfiles.d/* /usr/lib/tmpfiles.d/
+cp -Rv "${SYSTEM_FILES_DIR}"/usr/lib/tmpfiles.d/* /usr/lib/tmpfiles.d/
 log_success "Copied tmpfiles configs (Transparent Huge Pages)"
 
 mkdir -p /usr/lib/systemd/journald.conf.d/
-cp -rv "${SYSTEM_FILES_DIR}"/usr/lib/systemd/journald.conf.d/* /usr/lib/systemd/journald.conf.d/
+cp -Rv "${SYSTEM_FILES_DIR}"/usr/lib/systemd/journald.conf.d/* /usr/lib/systemd/journald.conf.d/
 log_success "Copied journald config (50M max journal size)"
 
 # sysctl splitlock config goes to /etc
 mkdir -p /etc/sysctl.d/
-cp -rv "${SYSTEM_FILES_DIR}"/etc/sysctl.d/* /etc/sysctl.d/
+cp -Rv "${SYSTEM_FILES_DIR}"/etc/sysctl.d/* /etc/sysctl.d/
 log_success "Copied splitlock mitigation disable"
+
+# Enable the GCR ssh-agent socket for every user at manager startup (via
+# systemd presets). Starts the socket and imports SSH_AUTH_SOCK into the user
+# manager environment before cosmic-comp spawns, so terminals launched by the
+# comp keybind (Super+T) and apps launched through systemd activation both
+# find a working agent. See custom/system-files/usr/lib/systemd/user-preset/.
+mkdir -p /usr/lib/systemd/user-preset/
+cp -v "${SYSTEM_FILES_DIR}"/usr/lib/systemd/user-preset/*.preset /usr/lib/systemd/user-preset/
+log_success "Copied user preset (GCR ssh-agent socket enabled at login)"
 
 # Configure strict Cosign verification for bootc image updates. Enforcement is
 # enabled by the user with bootc switch --enforce-container-sigpolicy after the
